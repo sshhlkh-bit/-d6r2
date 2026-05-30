@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Опитування | Дмитро Будяк</title>
+<style>
+  :root {
+    --bg-part1: #F2F1E8;
+    --card-bg: #FFFFFF;
+    --accent-olive: #716F4F;
+    --text-main: #333333;
+    --border-color: #E0E5EC;
+  }
+
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    background-color: var(--bg-part1);
+    margin: 0; padding: 20px;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .watermark {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg width='250' height='250' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='50%25' y='50%25' font-size='18' font-family='Arial' font-weight='800' fill='%23716F4F' fill-opacity='0.04' text-anchor='middle' transform='rotate(-35 125 125)'%3E@dmytro_budiak%3C/text%3E%3C/svg%3E");
+  }
+
+  .tg-notif {
+    position: fixed; top: -150px; left: 50%; transform: translateX(-50%);
+    background: #FFF; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    display: flex; padding: 12px; width: 92%; max-width: 400px;
+    z-index: 2000; transition: top 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.2); align-items: center; gap: 12px;
+  }
+  .tg-notif.active { top: 20px; }
+  .tg-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #eee; }
+  .tg-user { font-weight: 700; font-size: 14px; display: block; margin-bottom: 2px; color: var(--text-main); }
+  .tg-msg { font-size: 13px; color: #444; line-height: 1.3; }
+
+  .container {
+    background: var(--card-bg); max-width: 450px; width: 100%;
+    border-radius: 24px; padding: 30px; box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+    position: relative; z-index: 10;
+  }
+
+  input {
+    width: 100%; padding: 16px; margin-bottom: 15px;
+    border: 1px solid #DDD; border-radius: 12px; font-size: 16px;
+    box-sizing: border-box; outline: none; background: #F9F9F9;
+  }
+
+  .btn {
+    background: var(--accent-olive); color: #FFF; border: none;
+    padding: 18px; border-radius: 12px; font-size: 16px;
+    font-weight: 600; width: 100%; cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn:active { opacity: 0.8; }
+
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  
+  .opt-btn {
+    background: #FFF; border: 1px solid #DDD; padding: 18px 15px;
+    border-radius: 12px; width: 100%;
+    font-size: 15px; font-weight: 400; cursor: pointer; text-align: left; color: var(--text-main);
+    transition: all 0.2s; line-height: 1.4;
+  }
+  .opt-btn:active { background: rgba(113, 111, 79, 0.1); border-color: var(--accent-olive); }
+
+  .progress-bar { height: 4px; background: #EEE; border-radius: 2px; margin-bottom: 25px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent-olive); width: 0%; transition: 0.3s; }
+  .q-text { font-size: 17px; font-weight: 500; text-align: center; margin-bottom: 25px; line-height: 1.4; color: #333; }
+
+  .final-box { text-align: left; }
+</style>
+</head>
+<body>
+
+<div class="watermark"></div>
+
+<div class="tg-notif" id="tgNotif">
+  <img src="https://mentalzon.s3.amazonaws.com/photo/8f29c1b0-afd9-4aac-996c-7b2fd41cb358.jpg?1776759364224" class="tg-avatar" alt="Avatar">
+  <div class="tg-info">
+    <span class="tg-user">Дмитро Будяк</span>
+    <div class="tg-msg" id="tgMsg"></div>
+  </div>
+</div>
+
+<div class="container" id="mainCard">
+  <div id="step-reg">
+    <h2 style="text-align:center; font-size:22px; margin-bottom:25px; color:#333;">Вхід до опитування</h2>
+    <input type="text" id="uName" placeholder="Ваше ім'я" autocomplete="off">
+    <input type="tel" id="uPhone" placeholder="Номер телефону" autocomplete="off">
+    <button class="btn" onclick="startTest()">Розпочати</button>
+  </div>
+
+  <div id="step-test" style="display: none;">
+    <div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+    <div id="qArea"></div>
+  </div>
+
+  <div id="step-final" style="display: none;">
+    <div class="final-box">
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:15px;">
+        <img src="https://mentalzon.s3.amazonaws.com/photo/8f29c1b0-afd9-4aac-996c-7b2fd41cb358.jpg?1776759364224" style="width:45px; height:45px; border-radius:50%;" alt="Avatar">
+        <span style="font-weight:700; color:#333;">Дмитро Будяк</span>
+      </div>
+      <p style="font-size:16px; color:#444; line-height:1.5;">
+        Дякую за вашу щирість, <span id="resName" style="font-weight:bold;"></span>!<br><br>
+        Опитування завершено. Ваші результати успішно зафіксовані. Я детально проаналізую ваш профіль та зв'яжуся з вами для обговорення результатів. До зустрічі! 🤝
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ВСТАВ СЮДИ НОВЕ ПОСИЛАННЯ З GOOGLE SCRIPT ДЛЯ ЦЬОГО ТЕСТУ
+const WEBHOOK_URL = "ТУТ_БУДЕ_ВАШ_URL";
+
+// 40 пар опитувальника NPI (Narcissistic Personality Inventory)
+const questions = [
+  [ {t: "Я маю природний хист керувати людьми.", s: 1}, {t: "Я не дуже сильний лідер.", s: 0} ],
+  [ {t: "Скромність мені не личить.", s: 1}, {t: "Я по суті скромна людина.", s: 0} ],
+  [ {t: "Я готовий(а) на все заради перемоги.", s: 1}, {t: "Ризик — це не моє.", s: 0} ],
+  [ {t: "Коли мене хвалять, мені іноді ніяково.", s: 0}, {t: "Я знаю, що я молодець, тому що мені всі про це кажуть.", s: 1} ],
+  [ {t: "Думка про те, щоб керувати світом, мене лякає.", s: 0}, {t: "Якби я керував світом, він був би набагато кращим.", s: 1} ],
+  [ {t: "Я можу викрутитися з будь-якої ситуації.", s: 1}, {t: "Я намагаюся брати відповідальність за свої вчинки.", s: 0} ],
+  [ {t: "Мені комфортніше зливатися з натовпом.", s: 0}, {t: "Мені подобається бути в центрі уваги.", s: 1} ],
+  [ {t: "Я обов'язково досягну великого успіху.", s: 1}, {t: "Я не надто переймаюся великим успіхом.", s: 0} ],
+  [ {t: "Я не кращий і не гірший за інших.", s: 0}, {t: "Я думаю, що я особлива людина.", s: 1} ],
+  [ {t: "Я не впевнений(а), що був би хорошим лідером.", s: 0}, {t: "Я бачу себе видатним лідером.", s: 1} ],
+  [ {t: "Я наполегливий(а) і завжди відстоюю своє.", s: 1}, {t: "Я хотів(ла) би бути більш наполегливим(ою).", s: 0} ],
+  [ {t: "Мені подобається мати владу над іншими.", s: 1}, {t: "Мені не складно виконувати чужі вказівки.", s: 0} ],
+  [ {t: "Мені легко маніпулювати людьми.", s: 1}, {t: "Мені не подобається маніпулювати іншими.", s: 0} ],
+  [ {t: "Я наполягаю на повазі до себе.", s: 1}, {t: "Я зазвичай отримую ту повагу, на яку заслуговую.", s: 0} ],
+  [ {t: "Я не люблю зайвий раз демонструвати своє тіло.", s: 0}, {t: "Мені подобається показувати своє тіло.", s: 1} ],
+  [ {t: "Я можу «читати» людей як відкриту книгу.", s: 1}, {t: "Люди іноді бувають загадкою для мене.", s: 0} ],
+  [ {t: "Якби я відчував(ла), що маю рацію, я би взяв(ла) на себе керівництво.", s: 1}, {t: "Я волію уникати зайвої відповідальності.", s: 0} ],
+  [ {t: "Я просто хочу бути щасливим(ою).", s: 0}, {t: "Я хочу стати впливовою людиною у світі.", s: 1} ],
+  [ {t: "Мені приємно дивитися на себе в дзеркало.", s: 1}, {t: "Я не особливо люблю крутитися біля дзеркала.", s: 0} ],
+  [ {t: "Я рідко опиняюся в центрі уваги.", s: 0}, {t: "Я завжди знаю, що і як роблю.", s: 1} ],
+  [ {t: "Мені подобається бути лідером.", s: 1}, {t: "Мені не принципово, хто головний.", s: 0} ],
+  [ {t: "Я очікую багато від інших людей.", s: 1}, {t: "Мені подобається робити щось для інших.", s: 0} ],
+  [ {t: "Я часто залежу від чужих рішень.", s: 0}, {t: "Я завжди приймаю рішення самостійно.", s: 1} ],
+  [ {t: "Я люблю, коли про мене говорять.", s: 1}, {t: "Я відчуваю себе ніяково, коли мене обговорюють.", s: 0} ],
+  [ {t: "Я задоволений(а) тим, ким я є.", s: 0}, {t: "Я прагну бути кимось видатним.", s: 1} ],
+  [ {t: "Я не люблю виставляти свої успіхи напоказ.", s: 0}, {t: "Я люблю розповідати про свої досягнення.", s: 1} ],
+  [ {t: "Я можу змусити будь-кого повірити у що завгодно.", s: 1}, {t: "Люди іноді мені вірять, а іноді — ні.", s: 0} ],
+  [ {t: "Я сподіваюся досягти успіху в житті.", s: 0}, {t: "Я народжений(а) для великих справ.", s: 1} ],
+  [ {t: "Я не люблю бути лідером у групі.", s: 0}, {t: "Якщо є можливість, я завжди беру управління на себе.", s: 1} ],
+  [ {t: "Я звичайна людина.", s: 0}, {t: "Я унікальна людина.", s: 1} ],
+  [ {t: "Мені не потрібне особливе ставлення.", s: 0}, {t: "Я очікую особливого ставлення до себе.", s: 1} ],
+  [ {t: "Мені подобається, коли інші люди отримують увагу.", s: 0}, {t: "Мене дратує, коли хтось інший перебуває в центрі уваги.", s: 1} ],
+  [ {t: "Я готовий(а) визнавати свої помилки.", s: 0}, {t: "Я рідко роблю помилки.", s: 1} ],
+  [ {t: "Мені часто потрібні поради інших.", s: 0}, {t: "Я краще за інших знаю, що мені потрібно.", s: 1} ],
+  [ {t: "Мене легко задовольнити.", s: 0}, {t: "Мені потрібно все найкраще.", s: 1} ],
+  [ {t: "Я не вважаю себе надто привабливим(ою).", s: 0}, {t: "Я вважаю себе дуже привабливою людиною.", s: 1} ],
+  [ {t: "Мені подобається допомагати іншим.", s: 0}, {t: "Мене дратує, коли люди звертаються до мене зі своїми проблемами.", s: 1} ],
+  [ {t: "Мені легко адаптуватися до ролі підлеглого.", s: 0}, {t: "Мені важко підкорятися комусь.", s: 1} ],
+  [ {t: "Я поважаю думку інших, навіть якщо не згоден(на).", s: 0}, {t: "Моя думка завжди правильна.", s: 1} ],
+  [ {t: "Я люблю, коли все йде своєю чергою.", s: 0}, {t: "Я завжди повинен(на) контролювати ситуацію.", s: 1} ]
+];
+
+let cur = 0;
+let uName = "", uPhone = "";
+let totalScore = 0; 
+let rawAnswers = {};
+
+function showN(txt) {
+  const n = document.getElementById('tgNotif');
+  document.getElementById('tgMsg').innerHTML = txt;
+  n.classList.add('active');
+  setTimeout(() => n.classList.remove('active'), 12000);
+}
+
+function startTest() {
+  const n = document.getElementById('uName').value.trim();
+  const p = document.getElementById('uPhone').value.trim();
+  if(n.length < 2) {
+    alert("Будь ласка, вкажіть ваше ім'я");
+    return;
+  }
+  
+  uName = n.charAt(0).toUpperCase() + n.slice(1); 
+  uPhone = p;
+  
+  document.getElementById('step-reg').style.display = 'none';
+  document.getElementById('step-test').style.display = 'block';
+  
+  showN(`Привіт, ${uName}! 👋<br>Оберіть у кожній парі те твердження, яке <b>найкраще</b> описує вас. Відповідайте щиро!`);
+  render();
+}
+
+function render() {
+  if(cur >= questions.length) return finish();
+
+  document.getElementById('pFill').style.width = (cur / questions.length * 100) + "%";
+  
+  let h = `<div class="q-text">Оберіть твердження:</div><div class="options">`;
+  
+  // Виводимо 2 варіанти відповідей
+  h += `<button class="opt-btn" onclick="next(0)">${questions[cur][0].t}</button>`;
+  h += `<button class="opt-btn" onclick="next(1)">${questions[cur][1].t}</button>`;
+
+  document.getElementById('qArea').innerHTML = h + `</div>`;
+}
+
+// Передаємо лише індекс, щоб уникнути конфліктів із символами в тексті
+function next(optIndex) {
+  const selectedObj = questions[cur][optIndex];
+  
+  // Зберігаємо текстову відповідь та бали
+  rawAnswers[`Пара ${cur + 1}`] = `${selectedObj.t} (Бал нарцисизму: ${selectedObj.s})`;
+  
+  // Додаємо бал, якщо відповідь "нарцисична" (s = 1)
+  totalScore += selectedObj.s;
+  
+  cur++; 
+  render();
+}
+
+function finish() {
+  document.getElementById('step-test').style.display = 'none';
+  document.getElementById('step-final').style.display = 'block';
+  document.getElementById('resName').innerText = uName;
+
+  const dataToSend = {
+    name: uName,
+    phone: uPhone,
+    score: totalScore,
+    answers: JSON.stringify(rawAnswers)
+  };
+
+  if(WEBHOOK_URL.includes("script.google.com")) {
+    fetch(WEBHOOK_URL, { 
+      method: "POST", 
+      mode: "no-cors", 
+      body: JSON.stringify(dataToSend) 
+    }).catch(err => console.log("Помилка відправки", err));
+  }
+}
+</script>
+</body>
+</html>
